@@ -29,6 +29,10 @@ impl Vertexable for Vertex {
     fn get_value(&self) -> char {
         self.value
     }
+
+    fn set_value(&mut self, _: char) {
+        todo!()
+    }
 }
 
 #[derive(PartialEq, Eq, PartialOrd, Ord, Hash, Clone, Debug)]

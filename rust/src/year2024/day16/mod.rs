@@ -27,5 +27,6 @@ fn solve_a(input: &str) -> u64 {
 #[allow(dead_code)]
 fn solve_b(input: &str) -> u64 {
     let solution = 0;
+    println!("{}", input);
     solution
 }

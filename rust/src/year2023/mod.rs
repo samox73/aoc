@@ -23,6 +23,7 @@ pub mod day19;
 pub mod day20;
 pub mod day21;
 pub mod day22;
-// pub mod day23; // Commented out due to compilation errors
+pub mod day23; // Commented out due to compilation errors
 pub mod day24;
 pub mod day25;
+

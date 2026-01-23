@@ -48,7 +48,6 @@ impl std::ops::Not for Pulse {
 
 trait Module {
     fn tick(&mut self, pulse: &Pulse, source: &String) -> (Pulse, &Vec<String>);
-    fn get_state_string(&self) -> String;
     fn get_destinations(&self) -> &Vec<String>;
     fn add_input(&mut self, _: String) {}
     fn abort(&self, _: &Pulse) -> bool {
@@ -76,10 +75,6 @@ impl Module for FlipFlop {
         }
     }
 
-    fn get_state_string(&self) -> String {
-        self.state.to_string()
-    }
-
     fn get_destinations(&self) -> &Vec<String> {
         &self.destinations
     }
@@ -103,12 +98,6 @@ impl Module for Conjunction {
         }
         return (Pulse::High, &self.destinations);
     }
-    fn get_state_string(&self) -> String {
-        self.state
-            .iter()
-            .map(|(key, val)| "(".to_string() + key + ": " + &val.to_string() + ")")
-            .join(", ")
-    }
 
     fn get_destinations(&self) -> &Vec<String> {
         &self.destinations
@@ -127,9 +116,6 @@ struct Broadcaster {
 impl Module for Broadcaster {
     fn tick(&mut self, pulse: &Pulse, _: &String) -> (Pulse, &Vec<String>) {
         (pulse.clone(), &self.destinations)
-    }
-    fn get_state_string(&self) -> String {
-        "".to_string()
     }
 
     fn get_destinations(&self) -> &Vec<String> {

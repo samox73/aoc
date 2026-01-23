@@ -1,10 +1,8 @@
 extern crate test;
 
 use nom::{
-    bytes::complete::tag,
-    character::complete::{digit1, line_ending, u64},
+    character::complete::{digit1, line_ending},
     combinator::map,
-    sequence::separated_pair,
     IResult,
 };
 
@@ -72,7 +70,6 @@ fn find_largest_joltage(line: Vec<u64>, m: usize) -> u64 {
     let mut exponent = m as u32 - 1;
     let mut value = 0;
     for i in 1..=m {
-        let range = next_idx..l - m + i;
         let subslice = &line[next_idx..l - m + i];
         let (idx, v) = find_joltage_bank(subslice);
         next_idx += idx + 1;

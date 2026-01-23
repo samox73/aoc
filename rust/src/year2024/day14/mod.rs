@@ -1,12 +1,7 @@
-use std::{
-    collections::HashMap,
-    io::{self, Stdin},
-};
+use std::collections::HashMap;
 
 use itertools::Itertools;
 use nom::{bytes::complete::tag, character::complete::i64, IResult};
-use num_traits::Euclid;
-use regex::Regex;
 
 use crate::utils::vec2::Vec2;
 

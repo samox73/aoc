@@ -36,7 +36,7 @@ fn solve_a(input: &str) -> u64 {
 #[allow(dead_code)]
 fn solve_b(input: &str) -> u64 {
     let solution = 0;
-    let Ok((_, parsed)) = parse(&input) else {
+    let Ok((_, _parsed)) = parse(&input) else {
         panic!("could not parse '{input}'")
     };
     solution

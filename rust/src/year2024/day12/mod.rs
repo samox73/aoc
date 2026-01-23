@@ -1,7 +1,6 @@
 use std::{collections::HashMap, u64};
 
 use itertools::Itertools;
-use nalgebra::ComplexField;
 
 use crate::utils::vec2::Vec2;
 
