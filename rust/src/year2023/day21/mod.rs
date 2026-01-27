@@ -87,7 +87,7 @@ fn count_reachable_positions(input: &str, extend: bool, step_count: usize) -> u6
         .unwrap();
     let bounds = (grid.columns, grid.rows);
     let start: State = (start, 0);
-    let results = dijkstra_reach(&start, |state: &State, _| {
+    let results = dijkstra_reach(&start, |state: &State| {
         let mut legal_moves: Vec<(State, u64)> = Vec::new();
         for neighbor in get_neighbors(state) {
             if (neighbor.0 < 0

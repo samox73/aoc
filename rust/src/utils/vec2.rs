@@ -7,6 +7,12 @@ pub struct Vec2<T: Num> {
     pub y: T,
 }
 
+impl<T: Num> Vec2<T> {
+    pub fn new(x: T, y: T) -> Vec2<T> {
+        Vec2::<T> { x: x, y: y }
+    }
+}
+
 impl<T: Num + Copy> Vec2<T> {
     pub fn raw(&self) -> (T, T) {
         (self.x, self.y)

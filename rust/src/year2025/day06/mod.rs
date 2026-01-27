@@ -6,7 +6,7 @@ use itertools::Itertools;
 use ndarray::Array2;
 use nom::{
     character::complete::{newline, one_of, space0, space1, u64},
-    multi::{many1, many_m_n, separated_list1},
+    multi::{many1, separated_list1},
     sequence::{preceded, terminated, tuple},
     IResult,
 };
@@ -61,8 +61,6 @@ fn split_transpose(input: &str) -> (Array2<char>, &str) {
     let numbers = values.lines().collect_vec();
     let ncols = numbers[0].chars().collect_vec().len();
     let nrows = numbers.len();
-    println!("{ncols}");
-    println!("{nrows}");
     let values = values.replace("\n", "").chars().collect_vec();
     let numbers = Array2::from_shape_vec((nrows, ncols), values)
         .unwrap()
@@ -90,8 +88,6 @@ fn solve_b(input: &str) -> u64 {
         .into_iter()
         .map(|row| row.iter().collect::<String>())
         .join("\n");
-    println!("ops: {ops}");
-    println!("numbers: {numbers}");
     let Ok((_, ops)) = parse_b_ops(ops) else {
         panic!("could not parse ops: '{ops}'");
     };
@@ -100,7 +96,6 @@ fn solve_b(input: &str) -> u64 {
         panic!("could not parse numbers: '{numbers}'");
     };
     for (nums, op) in zip(numbers, ops) {
-        println!("{op} -> {nums:?}");
         solution += match op {
             '+' => nums.iter().map(|x| x).sum::<u64>(),
             '*' => nums.iter().map(|x| x).product::<u64>(),

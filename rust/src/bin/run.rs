@@ -131,6 +131,7 @@ fn run_year_2025(day: i8, input: &str) {
         4 => year2025::day04::solve(input),
         5 => year2025::day05::solve(input),
         6 => year2025::day06::solve(input),
+        7 => year2025::day07::solve(input),
         _ => {
             eprintln!("Error: Year 2025 Day {} is not implemented", day);
             process::exit(1);

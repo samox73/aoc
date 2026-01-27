@@ -1,8 +1,26 @@
 use std::{
+    fmt,
     fs::{self, File},
     io::{self, Write},
     path::PathBuf,
 };
+
+#[derive(Debug)]
+enum InputError {
+    NetworkUnreachable(String),
+    AuthenticationFailed(String),
+    Other(String),
+}
+
+impl fmt::Display for InputError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            InputError::NetworkUnreachable(msg) => write!(f, "Network unreachable: {}", msg),
+            InputError::AuthenticationFailed(msg) => write!(f, "Authentication failed: {}", msg),
+            InputError::Other(msg) => write!(f, "Error: {}", msg),
+        }
+    }
+}
 
 pub fn get(year: i16, day: i8) -> String {
     let cached = get_cached_input(year, day);
@@ -29,11 +47,20 @@ pub fn get(year: i16, day: i8) -> String {
                     cache_input(&input, year, day);
                     input
                 }
-                Err(_) => {
-                    // Delete bad session cookie and prompt for new one
+                Err(InputError::NetworkUnreachable(msg)) => {
+                    eprintln!("Network error: {}", msg);
+                    eprintln!("Please check your internet connection and try again.");
+                    std::process::exit(1);
+                }
+                Err(InputError::AuthenticationFailed(msg)) => {
+                    eprintln!("Session cookie is invalid or expired: {}", msg);
                     let _ = fs::remove_file(get_sessionid_file_path());
                     save_new_sessionid();
                     return get(year, day);
+                }
+                Err(InputError::Other(msg)) => {
+                    eprintln!("Unexpected error while downloading input: {}", msg);
+                    std::process::exit(1);
                 }
             };
         }
@@ -84,16 +111,21 @@ fn save_new_sessionid() -> String {
     eprintln!("(format: session=abc123...)");
     eprintln!("===============================================\n");
 
-    print!("Paste your session cookie here: ");
-    io::stdout().flush().unwrap();
-    let mut line = String::new();
-    let _ = std::io::stdin().read_line(&mut line).unwrap();
-    let trimmed = line.trim();
-
-    fs::create_dir_all(get_cache_dir()).unwrap();
-    fs::write(&path, trimmed).expect("unable to write session cookie to file");
-    eprintln!("✓ Session cookie saved to {}", path.display());
-    return trimmed.to_string();
+    loop {
+        print!("Paste your session cookie here: ");
+        io::stdout().flush().unwrap();
+        let mut line = String::new();
+        let _ = std::io::stdin().read_line(&mut line).unwrap();
+        let line = line.trim();
+        if line.starts_with("session=") {
+            fs::create_dir_all(get_cache_dir()).unwrap();
+            fs::write(&path, line).expect("unable to write session cookie to file");
+            eprintln!("✓ Session cookie saved to {}\n", path.display());
+            return line.to_string();
+        } else {
+            eprintln!("invalid session cookie '{line}', must start with 'session='");
+        }
+    }
 }
 
 fn get_sessionid() -> String {
@@ -105,20 +137,30 @@ fn get_sessionid() -> String {
     id.unwrap().trim().to_owned()
 }
 
-fn get_content(url: &String, cookie: &String) -> Result<String, Box<dyn std::error::Error>> {
+fn get_content(url: &String, cookie: &String) -> Result<String, InputError> {
     let client = reqwest::blocking::Client::new();
     println!("url:    '{}'", url);
     println!("cookie: '{}'", cookie);
-    let res = client.get(url).header("Cookie", cookie.as_str()).send()?;
+
+    let res = client
+        .get(url)
+        .header("Cookie", cookie.as_str())
+        .send()
+        .map_err(|e| {
+            if e.is_connect() || e.is_timeout() {
+                InputError::NetworkUnreachable(e.to_string())
+            } else {
+                InputError::Other(e.to_string())
+            }
+        })?;
+
+    let text = res.text().map_err(|e| InputError::Other(e.to_string()))?;
 
     // Check if response indicates authentication failure
-    let text = res.text()?;
     if text.contains("Puzzle inputs differ by user") || text.contains("Please log in") {
-        eprintln!(
-            "\nAuthentication required: {}",
-            text.lines().next().unwrap_or(&text)
-        );
-        return Err("Authentication failed - invalid or missing session cookie".into());
+        return Err(InputError::AuthenticationFailed(
+            text.lines().next().unwrap_or(&text).to_string(),
+        ));
     }
 
     Ok(text)
