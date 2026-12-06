@@ -14,7 +14,6 @@ pub fn bench_b(b: &mut test::Bencher) {
     b.iter(|| solve_b(&input));
 }
 
-#[allow(dead_code)]
 pub fn solve(input: &str) {
     println!("part a: {}", solve_a(input));
     println!("part b: {}", solve_b(input));
@@ -26,18 +25,31 @@ fn parse(input: &str) -> IResult<&str, Vec<(u64, u64)>> {
 
 fn solve_a(input: &str) -> u64 {
     let solution = 0;
-    println!("{}", input);
-    let Ok((_, parsed)) = parse(&input) else {
+    let Ok((_, _parsed)) = parse(input) else {
         panic!("could not parse '{input}'")
     };
     solution
 }
 
-#[allow(dead_code)]
 fn solve_b(input: &str) -> u64 {
     let solution = 0;
-    let Ok((_, _parsed)) = parse(&input) else {
+    let Ok((_, _parsed)) = parse(input) else {
         panic!("could not parse '{input}'")
     };
     solution
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn examples_a() {
+        assert_eq!(solve_a(""), 0);
+    }
+
+    #[test]
+    fn examples_b() {
+        assert_eq!(solve_b(""), 0);
+    }
 }

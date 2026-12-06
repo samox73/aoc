@@ -1,4 +1,4 @@
-use std::{isize, ops::RangeInclusive};
+use std::ops::RangeInclusive;
 
 use crate::utils::grid::{Grid, Vertexable};
 

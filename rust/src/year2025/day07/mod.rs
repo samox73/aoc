@@ -7,10 +7,6 @@ use std::{
 };
 
 use itertools::Itertools;
-use nom::{
-    bytes::complete::tag, character::complete::u64, multi::separated_list0,
-    sequence::separated_pair, IResult,
-};
 use petgraph::{
     dot::{Config, Dot},
     graph::{DiGraph, NodeIndex},
@@ -65,7 +61,6 @@ fn solve_a(input: &str) -> u64 {
 
 #[allow(dead_code)]
 fn solve_b(input: &str) -> u64 {
-    let mut solution = 0;
     let graph = construct_graph(input);
     let dot = format!("{:?}", Dot::with_config(&graph, &[Config::EdgeNoLabel]));
     File::create("graph.dot")
