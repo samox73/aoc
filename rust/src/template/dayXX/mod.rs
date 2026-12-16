@@ -25,7 +25,7 @@ fn parse(input: &str) -> IResult<&str, Vec<(u64, u64)>> {
 
 fn solve_a(input: &str) -> u64 {
     let solution = 0;
-    let Ok((_, _parsed)) = parse(input) else {
+    let Ok((_, parsed)) = parse(input) else {
         panic!("could not parse '{input}'")
     };
     solution
@@ -33,7 +33,7 @@ fn solve_a(input: &str) -> u64 {
 
 fn solve_b(input: &str) -> u64 {
     let solution = 0;
-    let Ok((_, _parsed)) = parse(input) else {
+    let Ok((_, parsed)) = parse(input) else {
         panic!("could not parse '{input}'")
     };
     solution

@@ -25,6 +25,7 @@ fn parse(input: &str) -> Matrix<u8> {
     Matrix::from_rows(input.lines().map(str::bytes)).unwrap()
 }
 
+#[allow(dead_code)]
 fn print_grid(grid: &Matrix<u8>, row: usize, col: usize, diff: usize) {
     let corners = [
         (row, col),
